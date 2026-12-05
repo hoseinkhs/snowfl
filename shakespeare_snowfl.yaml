@@ -1,0 +1,80 @@
+server:
+  class: src.server.Server
+  client_manager:
+    class: src.server.client_managers.SimpleClientManager
+    args: {}
+  strategy:
+    class: src.server.strategies.ScaleFLFedAvg
+    args:
+      min_fit_clients: 10
+
+data:
+  class: src.data.ShakespeareDataset
+  args:
+    path_to_data: ./datasets/ReeFL/shakespeare
+    dataset_fl_root: ./datasets/ReeFL/FL/shakespeare
+    seq_len: 80
+    seq_stride: 320
+    server_val_ratio: 0.05
+    pre_partition: True
+    reset: False
+    virtual_clients_per_user: 100
+    max_server_sequences: 50000
+    max_client_sequences: 500
+    max_client_test_sequences: 200
+models:
+  net:
+    class: src.models.exit_shakespeare_gru
+    args:
+      vocab_size: 80
+      embed_dim: 128
+      hidden_dim: 256
+      num_layers: 4
+      dropout: 0.1
+      head_dropout: 0.0
+      tie_final_weights: true
+      last_exit_only: false
+      head_ln: False
+      ee_layer_locations: [1, 2, 3, -1]
+    optimizer:
+      class: torch.optim.AdamW
+      args:
+        lr: 0.001
+        weight_decay: 0.01
+app:
+  class: src.apps.ScaleFLClassificationApp
+  args:
+    mode: multi_tier
+    send_full_local_state: True
+    save_log_file: test.pkl
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.001
+    min_lr: 0.0001
+  on_evaluate:
+    finetune_epochs: [1,2,3,4,5]
+    lr: 0.001
+  eval_fn:
+    batch_size: 16
+  run:
+    num_rounds: 200
+    test_every_n: 10
+    save_every_n: null
+  client:
+    class: src.apps.clients.ScaleFLClassificationClient
+    args:
+      local_epochs: 5
+      batch_size: 16
+      kl_loss: ''
+      kl_consistency_weight: 300
+simulation:
+  num_clients: 100
+  max_concurrent_clients: 2
+  client_resources:
+    num_cpus: 1
+  ray_init_args:
+    num_gpus: 1
+    include_dashboard: false
+wandb_args:
+  entity: test
+  project: 'snowfl'

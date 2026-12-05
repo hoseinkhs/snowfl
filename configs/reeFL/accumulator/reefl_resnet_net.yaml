@@ -1,0 +1,21 @@
+models:
+  net:
+    class: src.models.reefl_resnet_template
+    args:
+      model_name: resnet110
+      cifar: True
+      accumulator_dim: 256
+      accumulator_max_tokens: 4
+      modulation: False
+      accumulator:
+        class: src.models.Ree
+        layerwise: False
+        args:
+          recurrent_steps: 1
+          heads: 8
+          modulation: True
+          exit_head: normlinear
+          mode: add
+          depth: 1
+          attn_dim: 16
+          mlp_ratio: 1.35

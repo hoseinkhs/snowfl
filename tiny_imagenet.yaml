@@ -1,0 +1,123 @@
+server:
+  class: src.server.Server
+  client_manager:
+    class: src.server.client_managers.SimpleClientManager
+    args: {}
+  strategy:
+    class: src.server.strategies.SNOWFLFedAvg
+    args:
+      min_fit_clients: 5
+      runtime_owen_schedule: False
+      owen_agg_warmup: 100
+      bn_bootstrap: False
+      bn_sync_every: 5
+      bn_on_regroup: False
+      bn_calib_source: val
+      bn_calib_batches: 320
+    valuation:
+      class: src.server.strategies.valuations.OwenMC
+      args:
+        model_name: net
+        num_classes: 200
+        similarity: cosine
+        aggressive_mode: False
+        use_target_in_shapley: False
+        gamma_schedule: const
+        gamma: 0.99
+        temp0: 0.10
+        temp1: 0.10
+        beta0: 1.8
+        beta1: 2.2
+        alpha: 0.05
+        lam: 0.02
+        lam_schedule: off
+        clip_min: 0.00
+        intra_mix_eps: 0.00
+        normalize_round: False
+        ema_decay: 0.0
+        idle_ema: 0.00
+        regroup_every: 20
+        min_stay_rounds: 20
+        warmup_rounds: 10
+        n_perm: 8
+        stale_half_life: 6
+        strict_equal_groups: True
+        map_best_to_deepest: True
+        neutral_value: 1.0
+
+data:
+  class: src.data.TinyImagenetDataset
+  args:
+    path_to_data: ./datasets
+    dataset_fl_root: ./datasets/FL/tiny-imagenet
+    lda_alpha: 0.5
+    train_alpha: null
+    test_alpha: null
+    val_ratio: 0.05
+    reset: False
+
+models:
+  net:
+    class: src.models.snowfl_vit.snowfl_vit
+    args:
+      img_size: 64
+      patch_size: 8
+      in_chans: 3
+      num_classes: 200
+      full_num_heads: 6
+      full_head_dim: 64
+      drop_path_rate: 0.0
+      depth: 12
+      no_of_exits: 4
+      ee_layer_locations: [8, 9, 11, 11]
+    optimizer:
+      class: torch.optim.AdamW
+      args:
+        weight_decay: 0.05
+        betas: [0.9, 0.999]
+
+app:
+  class: src.apps.SNOWFLClassificationApp
+  args:
+    mode: multi_tier
+    send_full_local_state: True
+    save_log_file: tiny_imagenet_test.pkl
+    static_bn: False
+    width_scaling: [0.66, 0.83, 0.83, 1.00]
+    pruning_mode: ['none', 'none', 'none', 'none']
+    training_loss: exclusive
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.0005
+    min_lr: 0.00005
+    warmup_steps: 20
+    warmup_lr: 0.00005
+  on_evaluate:
+    finetune_epochs: [1, 2, 3, 4, 5]
+    lr: 0.0001
+  eval_fn:
+    batch_size: 32
+  run:
+    num_rounds: 200
+    test_every_n: 10
+    save_every_n: null
+  client:
+    class: src.apps.clients.SNOWFLClassificationClient
+    args:
+      local_epochs: 5
+      batch_size: 32
+
+simulation:
+  num_clients: 100
+  max_concurrent_clients: 1
+  client_resources:
+    num_cpus: 1
+  ray_init_args:
+    num_gpus: 1
+    include_dashboard: false
+
+vram: 2000
+
+wandb_args:
+  entity: test
+  project: 'snowfl'

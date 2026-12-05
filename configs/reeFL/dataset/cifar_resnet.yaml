@@ -1,0 +1,89 @@
+server:
+  class: src.server.Server
+  client_manager:
+    class: src.server.client_managers.SimpleClientManager
+    args: {}
+  strategy:
+    class: src.server.strategies.EarlyExitFedAvg
+    args:
+      min_fit_clients: 10
+data:
+  class: src.data.Cifar10Dataset
+  args:
+    path_to_data: ./datasets
+    dataset_fl_root: ./datasets/FL/cifar10
+    lda_alpha: 10.0
+    train_alpha: null
+    test_alpha: null
+    val_ratio: 0.05
+    reset: False
+models:
+  net:
+    class: src.models.reefl_resnet_template
+    args:
+      model_name: resnet110
+      cifar: True
+      no_of_exits: 4
+      ee_layer_locations: [30, 38, 46, -1]
+      num_classes: 10
+      adapter: null
+      freeze_base_model: False
+      last_exit_only: False
+      accumulator_dim: 256
+      accumulator_max_tokens: 4
+      modulation: False
+      accumulator:
+        class: src.models.Ree
+        layerwise: False
+        args:
+          recurrent_steps: 1
+          heads: 8
+          modulation: True
+          exit_head: normlinear
+          mode: add
+          depth: 1
+          attn_dim: 16
+          mlp_ratio: 1.35
+          num_classes: 10
+    optimizer:
+      class: torch.optim.SGD
+      args:
+        momentum: 0.9
+        weight_decay: 0.0005
+        nesterov: True
+app:
+  class: src.apps.ReeFLClassificationApp
+  args:
+    mode: multi_tier
+    save_log_file: reefl_resnet_results.pkl
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.05
+    min_lr: 0.005
+  on_evaluate:
+    finetune_epochs: [1,2,3,4,5]
+    lr: 0.01
+  eval_fn:
+    batch_size: 16
+  run:
+    num_rounds: 500
+    test_every_n: 20
+    save_every_n: null
+  client:
+    class: src.apps.clients.ReeFLClassificationClient
+    args:
+      local_epochs: 5
+      batch_size: 16
+      kl_loss: ''
+      kl_consistency_weight: 300
+simulation:
+  num_clients: 100
+  max_concurrent_clients: 2
+  client_resources:
+    num_cpus: 1
+  ray_init_args:
+    num_gpus: 1
+    include_dashboard: false
+wandb_args:
+  entity: hoseinkhs
+  project: 'reefl'

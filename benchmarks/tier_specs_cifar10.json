@@ -1,0 +1,301 @@
+[
+ {
+  "kind": "scale",
+  "net_args": {
+   "no_of_exits": 1,
+   "ee_layer_locations": [
+    11
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 12,
+   "blks_to_exit": [
+    11
+   ],
+   "width_scale": 0.7
+  },
+  "num_classes": 10,
+  "method": "ScaleFL",
+  "tier": 1
+ },
+ {
+  "kind": "scale",
+  "net_args": {
+   "no_of_exits": 2,
+   "ee_layer_locations": [
+    11,
+    26
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 27,
+   "blks_to_exit": [
+    11,
+    26
+   ],
+   "width_scale": 0.7
+  },
+  "num_classes": 10,
+  "method": "ScaleFL",
+  "tier": 2
+ },
+ {
+  "kind": "scale",
+  "net_args": {
+   "no_of_exits": 3,
+   "ee_layer_locations": [
+    11,
+    26,
+    46
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 47,
+   "blks_to_exit": [
+    11,
+    26,
+    46
+   ],
+   "width_scale": 0.75
+  },
+  "num_classes": 10,
+  "method": "ScaleFL",
+  "tier": 3
+ },
+ {
+  "kind": "scale",
+  "net_args": {
+   "no_of_exits": 4,
+   "ee_layer_locations": [
+    11,
+    26,
+    46,
+    -1
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 54,
+   "blks_to_exit": [
+    11,
+    26,
+    46,
+    53
+   ],
+   "width_scale": 1.0
+  },
+  "num_classes": 10,
+  "method": "ScaleFL",
+  "tier": 4
+ },
+ {
+  "kind": "snip",
+  "net_args": {
+   "no_of_exits": 1,
+   "ee_layer_locations": [
+    11
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 12,
+   "blks_to_exit": [
+    11
+   ],
+   "width_scale": 1.0
+  },
+  "width": 0.7,
+  "stage_widths": [
+   16
+  ],
+  "mids": [
+   16,
+   16,
+   16,
+   16,
+   13,
+   10,
+   12,
+   7,
+   5,
+   8,
+   7,
+   5
+  ],
+  "num_classes": 10,
+  "method": "SNOWFL",
+  "tier": 1
+ },
+ {
+  "kind": "snip",
+  "net_args": {
+   "no_of_exits": 2,
+   "ee_layer_locations": [
+    11,
+    26
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 27,
+   "blks_to_exit": [
+    11,
+    26
+   ],
+   "width_scale": 1.0
+  },
+  "width": 0.7,
+  "stage_widths": [
+   16,
+   22
+  ],
+  "mids": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   16,
+   14,
+   12,
+   16,
+   13,
+   13,
+   9,
+   10,
+   10,
+   6,
+   7,
+   4,
+   32,
+   30,
+   16,
+   20,
+   9,
+   13,
+   9,
+   9,
+   9
+  ],
+  "num_classes": 10,
+  "method": "SNOWFL",
+  "tier": 2
+ },
+ {
+  "kind": "snip",
+  "net_args": {
+   "no_of_exits": 3,
+   "ee_layer_locations": [
+    11,
+    26,
+    46
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 47,
+   "blks_to_exit": [
+    11,
+    26,
+    46
+   ],
+   "width_scale": 1.0
+  },
+  "width": 0.75,
+  "stage_widths": [
+   16,
+   24,
+   48
+  ],
+  "mids": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   14,
+   16,
+   16,
+   16,
+   13,
+   32,
+   32,
+   31,
+   32,
+   29,
+   27,
+   24,
+   26,
+   26,
+   17,
+   9,
+   13,
+   16,
+   15,
+   14,
+   9,
+   12,
+   10,
+   64,
+   63,
+   53,
+   41,
+   26,
+   39,
+   22,
+   22,
+   21,
+   19,
+   19
+  ],
+  "num_classes": 10,
+  "method": "SNOWFL",
+  "tier": 3
+ },
+ {
+  "kind": "scale",
+  "net_args": {
+   "no_of_exits": 4,
+   "ee_layer_locations": [
+    11,
+    26,
+    46,
+    -1
+   ],
+   "num_classes": 10,
+   "adapter": null,
+   "freeze_base_model": false,
+   "last_exit_only": false,
+   "depth": 54,
+   "blks_to_exit": [
+    11,
+    26,
+    46,
+    53
+   ],
+   "width_scale": 1.0
+  },
+  "num_classes": 10,
+  "method": "SNOWFL",
+  "tier": 4
+ }
+]

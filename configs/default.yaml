@@ -1,0 +1,14 @@
+wandb_args:
+  entity: hoseinkhs
+  dir: '.'
+vram : 2500
+cpus : 2
+debug: false
+run: true
+save_run_id: true
+save_id_path: './slurm_runs'
+seed: 15
+cpu_threads: 5
+simulation:
+  ray_init_args:
+    include_dashboard: False

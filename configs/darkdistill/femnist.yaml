@@ -1,0 +1,80 @@
+data:
+  class: src.data.FemnistDataset
+  args:
+    path_to_data: ./datasets/ReeFL/femnist/
+    dataset_fl_root: ./datasets/ReeFL/FL/femnist
+    pre_partition: True
+    server_val_ratio: 0.1
+    reset: False
+
+server:
+  strategy:
+    class: src.server.strategies.darkdistill_fedavg.DarkDistillFedAvg
+    args:
+      min_fit_clients: 10
+      darkdistill:
+        enabled: True
+        backbone: resnet
+        num_bins: 4
+        d_h: 1000
+        d_eps: null
+        gen_lr: 0.001
+        kd_lr: 0.01
+        gen_steps: 1
+        kd_steps: 5
+        gen_target: post_stem_feat
+        use_angle: True
+        mu_negate: True
+        huber_delta: 1.0
+        use_pl: False
+        local_scheme: none
+        gen_batch: 64
+
+models:
+  net:
+    class: src.models.exit_resnet_template
+    args:
+      no_of_exits: 4
+      ee_layer_locations: [30, 38, 46]
+      num_classes: 62
+      adapter: null
+      freeze_base_model: False
+      last_exit_only: False
+    optimizer:
+      class: torch.optim.SGD
+      args:
+        momentum: 0.9
+        weight_decay: 0.0005
+        nesterov: True
+
+app:
+  class: src.apps.darkdistill_classification_app.DarkDistillClassificationApp
+  args:
+    mode: multi_tier
+    send_full_local_state: True
+    static_bn: True
+    training_loss: depthfl
+    width_scaling: [1.0, 1.0, 1.0, 1.0]
+    pruning_mode: ['none', 'none', 'none', 'none']
+    save_log_file: darkdistill/femnist.pkl
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.05
+    min_lr: 0.005
+  on_evaluate:
+    finetune_epochs: [1, 2, 3, 4, 5]
+    lr: 0.01
+  eval_fn:
+    batch_size: 16
+  run:
+    num_rounds: 200
+    test_every_n: 10
+    save_every_n: null
+  client:
+    class: src.apps.clients.darkdistill_classification_client.DarkDistillClassificationClient
+    args:
+      local_epochs: 5
+      batch_size: 16
+      kl_loss: ''
+      dd_num_bins: 4
+      dd_local_scheme: none

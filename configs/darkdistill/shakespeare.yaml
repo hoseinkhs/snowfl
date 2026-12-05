@@ -1,0 +1,88 @@
+data:
+  class: src.data.ShakespeareDataset
+  args:
+    path_to_data: ./datasets/ReeFL/shakespeare
+    dataset_fl_root: ./datasets/ReeFL/FL/shakespeare
+    seq_len: 80
+    seq_stride: 320
+    server_val_ratio: 0.05
+    pre_partition: True
+    reset: False
+    virtual_clients_per_user: 100
+    max_server_sequences: 50000
+    max_client_sequences: 500
+    max_client_test_sequences: 200
+
+server:
+  strategy:
+    class: src.server.strategies.darkdistill_fedavg.DarkDistillFedAvg
+    args:
+      min_fit_clients: 10
+      darkdistill:
+        enabled: True
+        backbone: gru
+        num_bins: 4
+        d_h: 1000
+        d_eps: null
+        gen_lr: 0.001
+        kd_lr: 0.01
+        gen_steps: 1
+        kd_steps: 5
+        gen_target: latent
+        use_angle: True
+        mu_negate: True
+        huber_delta: 1.0
+        use_pl: False
+        local_scheme: none
+        gen_batch: 64
+
+models:
+  net:
+    class: src.models.exit_shakespeare_gru
+    args:
+      vocab_size: 80
+      embed_dim: 128
+      hidden_dim: 256
+      num_layers: 4
+      dropout: 0.1
+      head_dropout: 0.0
+      tie_final_weights: true
+      last_exit_only: false
+      ee_layer_locations: [1, 2, 3, -1]
+    optimizer:
+      class: torch.optim.AdamW
+      args:
+        lr: 0.001
+        weight_decay: 0.01
+
+app:
+  class: src.apps.darkdistill_classification_app.DarkDistillClassificationApp
+  args:
+    mode: multi_tier
+    send_full_local_state: True
+    static_bn: True
+    training_loss: depthfl
+    width_scaling: [1.0, 1.0, 1.0, 1.0]
+    pruning_mode: ['none', 'none', 'none', 'none']
+    save_log_file: darkdistill/shakespeare.pkl
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.001
+    min_lr: 0.0001
+  on_evaluate:
+    finetune_epochs: [1, 2, 3, 4, 5]
+    lr: 0.001
+  eval_fn:
+    batch_size: 16
+  run:
+    num_rounds: 200
+    test_every_n: 10
+    save_every_n: null
+  client:
+    class: src.apps.clients.darkdistill_classification_client.DarkDistillClassificationClient
+    args:
+      local_epochs: 5
+      batch_size: 16
+      kl_loss: ''
+      dd_num_bins: 4
+      dd_local_scheme: none

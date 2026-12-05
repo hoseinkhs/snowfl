@@ -1,0 +1,34 @@
+Bootstrap: docker
+From: ubuntu:20.04
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        python3.8 python3.8-dev python3-pip python3.8-venv \
+        git wget ca-certificates build-essential
+    rm -rf /var/lib/apt/lists/*
+    python3.8 -m pip install --no-cache-dir --upgrade pip wheel "setuptools<81"
+    python3.8 -m pip install --no-cache-dir \
+        torch==1.12.0+cu113 torchvision==0.13.0+cu113 \
+        --extra-index-url https://download.pytorch.org/whl/cu113
+    python3.8 -m pip install --no-cache-dir \
+        "ray==1.13.0" "flwr==0.17.0" \
+        "numpy<2" "scipy" "pandas" "matplotlib" "pyyaml" "omegaconf" \
+        "timm" "ptflops" "Pillow" "tqdm" "scikit-learn" "einops" \
+        "wandb==0.12.10" "redis<4" "protobuf<4"
+    F=/usr/local/lib/python3.8/dist-packages/flwr/simulation/ray_transport/ray_client_proxy.py
+    cp "$F" /tmp/rcp_orig.py
+    sed -i 's/@ray\.remote  # type: ignore/@ray.remote(max_calls=1)  # type: ignore/' "$F"
+    echo "=== flwr ray_client_proxy patch diff (expect 3 decorators) ==="
+    diff /tmp/rcp_orig.py "$F" || true
+    python3.8 -c "import torch, torchvision; print('CONTAINER torch', torch.__version__, '| tv', torchvision.__version__)"
+    python3.8 -c "import flwr.simulation.ray_transport.ray_client_proxy; print('flwr_rcp_import_OK')"
+    grep -c "max_calls=1" "$F"
+
+%environment
+    export PYTHONUNBUFFERED=1
+
+%runscript
+    exec python3.8 "$@"

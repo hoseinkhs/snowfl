@@ -1,0 +1,96 @@
+data:
+  class: src.data.TinyImagenetDataset
+  args:
+    path_to_data: ./datasets
+    dataset_fl_root: ./datasets/FL/tiny-imagenet
+    lda_alpha: 0.5
+    train_alpha: null
+    test_alpha: null
+    val_ratio: 0.05
+    reset: False
+
+server:
+  strategy:
+    class: src.server.strategies.darkdistill_fedavg.DarkDistillFedAvg
+    args:
+      min_fit_clients: 5
+      darkdistill:
+        enabled: True
+        backbone: vit
+        num_bins: 4
+        d_h: 1000
+        d_eps: null
+        gen_lr: 0.001
+        kd_lr: 0.01
+        gen_steps: 1
+        kd_steps: 5
+        gen_target: latent
+        use_angle: True
+        mu_negate: True
+        huber_delta: 1.0
+        use_pl: False
+        local_scheme: none
+        gen_batch: 32
+
+models:
+  net:
+    class: src.models.snowfl_vit.snowfl_vit
+    args:
+      img_size: 64
+      patch_size: 8
+      in_chans: 3
+      num_classes: 200
+      full_num_heads: 6
+      full_head_dim: 64
+      drop_path_rate: 0.1
+      depth: 12
+      no_of_exits: 4
+      ee_layer_locations: [8, 9, 11, 11]
+    optimizer:
+      class: torch.optim.AdamW
+      args:
+        weight_decay: 0.05
+        betas: [0.9, 0.999]
+
+app:
+  class: src.apps.darkdistill_classification_app.DarkDistillClassificationApp
+  args:
+    mode: multi_tier
+    send_full_local_state: True
+    static_bn: True
+    training_loss: depthfl
+    width_scaling: [0.66, 0.83, 0.83, 1.00]
+    pruning_mode: ['none', 'none', 'none', 'none']
+    save_log_file: darkdistill/tiny_imagenet.pkl
+  on_fit:
+    cos_lr_decay: True
+    start_lr: 0.0005
+    min_lr: 0.00005
+  on_evaluate:
+    finetune_epochs: [1, 2, 3, 4, 5]
+    lr: 0.0001
+  eval_fn:
+    batch_size: 32
+  run:
+    num_rounds: 200
+    test_every_n: 10
+    save_every_n: null
+  client:
+    class: src.apps.clients.darkdistill_classification_client.DarkDistillClassificationClient
+    args:
+      local_epochs: 2
+      batch_size: 32
+      kl_loss: ''
+      dd_num_bins: 4
+      dd_local_scheme: none
+
+simulation:
+  num_clients: 100
+  max_concurrent_clients: 1
+  client_resources:
+    num_cpus: 1
+  ray_init_args:
+    num_gpus: 1
+    include_dashboard: false
+
+vram: 2000

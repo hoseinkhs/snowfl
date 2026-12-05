@@ -1,0 +1,24 @@
+models:
+  net:
+    class: src.models.reefl_vit_template
+    args:
+      base_model: deit_small_patch16
+      patch_size: 16
+      depth: 12
+      no_of_exits: 4
+      blks_to_exit: [1, 2, 5, 11]
+      freeze_base_model: True
+      adapter: null
+      accumulator:
+        class: src.models.Ree
+        layerwise: False
+        args:
+          recurrent_steps: 1
+          heads: 8
+          modulation: True
+          exit_head: normlinear
+          mode: add
+          depth: 1
+          attn_dim: 16
+          mlp_ratio: 1.35
+          num_classes: 200
